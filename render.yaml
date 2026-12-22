@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: metki
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22.0.0
+      - key: NODE_ENV
+        value: production
+      - key: ACADEMY_CONTACT_PHONE
+        sync: false
+      - key: ACADEMY_CONTACT_EMAIL
+        sync: false
+      - key: ACADEMY_CONTACT_TELEGRAM
+        sync: false
+      - key: ACADEMY_CONTACT_ADDRESS
+        sync: false
+      - key: ACADEMY_CONTACT_MAP_URL
+        sync: false
