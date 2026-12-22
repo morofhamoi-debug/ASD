@@ -26,3 +26,41 @@ if(wa.length>=8){window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(mes
 if(config.email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email)){window.location.href='mailto:'+encodeURIComponent(config.email)+'?subject='+encodeURIComponent('Заявка — Academy of Champions')+'&body='+encodeURIComponent(message);status.textContent='Открылось почтовое приложение с подготовленной заявкой. Отправьте письмо.';return}
 try{await navigator.clipboard.writeText(message);status.textContent='Заявка скопирована. Контакты для прямой отправки пока не настроены.'}catch{status.textContent='Контакты академии пока не настроены. Свяжитесь с представителем академии напрямую.'}
 });
+/* Lightweight animated particle network for the first screen */
+(()=>{
+ const canvas=document.querySelector('#hero-canvas');
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let width=0,height=0,raf=0,particles=[];
+ const count=30;
+ function resize(){
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);
+  width=rect.width;height=rect.height;
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  particles=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:1+Math.random()*1.5,phase:Math.random()*Math.PI*2}));
+  if(reduce)draw(true);
+ }
+ function draw(staticFrame=false){
+  ctx.clearRect(0,0,width,height);
+  const time=performance.now()*.001;
+  for(let i=0;i<particles.length;i++){
+   const p=particles[i];
+   if(!staticFrame){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>width)p.vx*=-1;if(p.y<0||p.y>height)p.vy*=-1}
+   const glow=.28+.22*(.5+.5*Math.sin(time+p.phase));
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(216,68,50,'+glow+')';ctx.fill();
+   for(let j=i+1;j<particles.length;j++){
+    const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);
+    if(d<150){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle='rgba(90,75,68,'+((1-d/150)*.12)+')';ctx.lineWidth=.7;ctx.stroke()}
+   }
+  }
+  if(!staticFrame)raf=requestAnimationFrame(()=>draw(false));
+ }
+ if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas.parentElement);
+ else window.addEventListener('resize',resize,{passive:true});
+ resize();
+ if(!reduce)raf=requestAnimationFrame(()=>draw(false));
+ window.addEventListener('pagehide',()=>cancelAnimationFrame(raf),{once:true});
+})();
